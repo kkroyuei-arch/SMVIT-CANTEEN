@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Details</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: #e3f2fd;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.container {
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 12px;
+    width: 360px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    text-align: center;
+}
+h2 { color: #0d47a1; }
+label {
+    display: block;
+    text-align: left;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #0d47a1;
+}
+input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #b0bec5;
+}
+.summary-box {
+    background: #e8eaf6;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    text-align: left;
+    font-weight: bold;
+}
+.btn {
+    background: #1976d2;
+    color: white;
+    padding: 12px;
+    width: 100%;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+}
+#savedMessage { display:none; color:green; font-weight:bold; }
+#paymentButtons { display:none; }
+#billBox {
+    display:none;
+    background:#fffde7;
+    padding:15px;
+    border-radius:8px;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Student Login</h2>
+
+<label>Student Name</label>
+<input id="studentName">
+
+<label>Roll Number</label>
+<input id="rollNo">
+
+<div class="summary-box">
+    <div>Total Items: <span id="totalItems">0</span></div>
+    <div>Total Quantity: <span id="totalQty">0</span></div>
+    <div>Total Amount: ₹<span id="totalAmount">0</span></div>
+    <hr>
+    <strong>Order Summary</strong>
+    <div id="orderDetails"></div>
+</div>
+
+<button class="btn" onclick="saveDetails()">Save Details</button>
+<div id="savedMessage">✔ Details Saved</div>
+
+<div id="paymentButtons">
+    <button class="btn" id="upiPaymentBtn">Pay ₹<span id="payAmount">0</span></button>
+    <button class="btn" onclick="cashPayment()">Cash Payment</button>
+</div>
+
+<div id="billBox">
+    <h3>🧾 BILL</h3>
+    <p>Order No: <span id="billOrderNo"></span></p>
+    <p>Code: <span id="billCode"></span></p>
+    <hr>
+    <div id="billItems"></div>
+    <hr>
+    <strong>Total: ₹<span id="billTotal"></span></strong>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, set, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+/* ================= FIREBASE ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyAi3wc7dDQkfyjHR3Tjz7UiJFdyMwh1od0",
+  authDomain: "canteen-app-45fd5.firebaseapp.com",
+  databaseURL: "https://canteen-app-45fd5-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "canteen-app-45fd5",
+  storageBucket: "canteen-app-45fd5.appspot.com",
+  messagingSenderId: "227450163076",
+  appId: "1:227450163076:web:60bc9321fe8524718617d1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+/* ================= ELEMENTS ================= */
+const studentName = document.getElementById("studentName");
+const rollNo = document.getElementById("rollNo");
+const totalItems = document.getElementById("totalItems");
+const totalQty = document.getElementById("totalQty");
+const totalAmount = document.getElementById("totalAmount");
+const orderDetails = document.getElementById("orderDetails");
+const payAmount = document.getElementById("payAmount");
+const savedMessage = document.getElementById("savedMessage");
+const paymentButtons = document.getElementById("paymentButtons");
+const upiPaymentBtn = document.getElementById("upiPaymentBtn");
+const billBox = document.getElementById("billBox");
+const billOrderNo = document.getElementById("billOrderNo");
+const billCode = document.getElementById("billCode");
+const billItems = document.getElementById("billItems");
+const billTotal = document.getElementById("billTotal");
+
+/* ================= CART ================= */
+function getCart() {
+    return JSON.parse(localStorage.getItem("cart")) || {};
+}
+
+function getCleanCart(cart) {
+    const clean = {};
+    for (let i in cart) {
+        if (cart[i].qty > 0) clean[i] = cart[i];
+    }
+    return clean;
+}
+
+function computeTotals(cart) {
+    let items = 0, qty = 0, amount = 0;
+    for (let i in cart) {
+        items++;
+        qty += cart[i].qty;
+        amount += cart[i].qty * cart[i].price;
+    }
+    return { items, qty, amount };
+}
+
+/* ================= PAGE LOAD ================= */
+window.addEventListener("load", () => {
+    const cart = getCleanCart(getCart());
+    const t = computeTotals(cart);
+
+    totalItems.textContent = t.items;
+    totalQty.textContent = t.qty;
+    totalAmount.textContent = t.amount;
+    payAmount.textContent = t.amount;
+
+    let html = "";
+    for (let i in cart) {
+        html += `• ${i} × ${cart[i].qty}<br>`;
+    }
+    orderDetails.innerHTML = html || "No items selected";
+});
+
+/* ================= SAVE DETAILS ================= */
+window.saveDetails = async () => {
+    const cart = getCleanCart(getCart());
+
+    if (!studentName.value || !rollNo.value || Object.keys(cart).length === 0) {
+        alert("Fill details and select items");
+        return;
+    }
+
+    const t = computeTotals(cart);
+    const orderNo = "ORD-" + Date.now();
+    const code = Math.random().toString(36).substring(2,8).toUpperCase();
+
+    await set(ref(db, "orders/" + orderNo), {
+        orderNo,
+        code,
+        name: studentName.value,
+        roll: rollNo.value,
+        cart,
+        totalItems: t.items,
+        totalQty: t.qty,
+        totalAmount: t.amount,
+        payment: "PENDING",
+        time: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("currentOrder", orderNo);
+
+    savedMessage.style.display = "block";
+    paymentButtons.style.display = "block";
+
+    upiPaymentBtn.onclick = () => {
+        window.location.href = "upi.html?amount=" + t.amount + "&order=" + orderNo;
+    };
+};
+
+/* ================= CASH PAYMENT ================= */
+window.cashPayment = async () => {
+    const orderNo = localStorage.getItem("currentOrder");
+    const cart = getCleanCart(getCart());
+    const t = computeTotals(cart);
+
+    await update(ref(db, "orders/" + orderNo), {
+        payment: "CASH"
+    });
+
+    billOrderNo.textContent = orderNo;
+    billCode.textContent = Math.random().toString(36).substring(2,8).toUpperCase();
+    billTotal.textContent = t.amount;
+
+    let html = "";
+    for (let i in cart) {
+        html += `• ${i} × ${cart[i].qty}<br>`;
+    }
+    billItems.innerHTML = html;
+
+    billBox.style.display = "block";
+
+    localStorage.removeItem("cart");
+    localStorage.removeItem("currentOrder");
+};
+</script>
+
+</body>
+</html>

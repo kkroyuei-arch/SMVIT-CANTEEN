@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Orders</title>
+
+<style>
+body {
+    background: #e8f1ff;
+    font-family: Arial;
+    padding: 20px;
+}
+h2 {
+    text-align: center;
+    color: #0d47a1;
+}
+.top-buttons {
+    text-align: center;
+    margin-top: 20px;
+}
+.deleteAllBtn {
+    background: #b71c1c;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 25px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+th {
+    background: #1976d2;
+    color: white;
+    padding: 12px;
+}
+td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+.deleteBtn {
+    background: #d32f2f;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.paidBtn {
+    background: #43a047;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+}
+.notPaidBtn {
+    background: #f57c00;
+    color: white;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Admin – Student Orders</h2>
+
+<div class="top-buttons">
+    <button class="deleteAllBtn" onclick="deleteAllOrders()">DELETE ALL ORDERS</button>
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>Student</th>
+    <th>Roll No</th>
+    <th>Food Items</th>
+    <th>Total Qty</th>
+    <th>Total Amount</th>
+    <th>Payment</th>
+    <th>Time</th>
+    <th>Delete</th>
+</tr>
+</thead>
+<tbody id="orderTable"></tbody>
+</table>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+/* FIREBASE */
+const firebaseConfig = {
+  apiKey: "AIzaSyAi3wc7dDQkfyjHR3Tjz7UiJFdyMwh1od0",
+  authDomain: "canteen-app-45fd5.firebaseapp.com",
+  databaseURL: "https://canteen-app-45fd5-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "canteen-app-45fd5",
+  storageBucket: "canteen-app-45fd5.appspot.com",
+  messagingSenderId: "227450163076",
+  appId: "1:227450163076:web:60bc9321fe8524718617d1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const ordersRef = ref(db, "orders");
+
+/* READ ORDERS LIVE */
+onValue(ordersRef, snapshot => {
+    const data = snapshot.val();
+    const table = document.getElementById("orderTable");
+    table.innerHTML = "";
+
+    if (!data) {
+        table.innerHTML = "<tr><td colspan='8' style='text-align:center;'>No Orders</td></tr>";
+        return;
+    }
+
+    Object.entries(data).forEach(([orderId, order]) => {
+
+        /* FOOD ITEMS */
+        let itemsHTML = "";
+        Object.entries(order.cart || {}).forEach(([item, val]) => {
+            itemsHTML += `${item} × ${val.qty} – ₹${val.qty * val.price}<br>`;
+        });
+
+        /* PAYMENT BUTTON */
+        let payBtn = order.payment === "CASH" || order.payment === "PAID"
+            ? `<button class="paidBtn" onclick="togglePayment('${orderId}','PENDING')">PAID</button>`
+            : `<button class="notPaidBtn" onclick="togglePayment('${orderId}','CASH')">PENDING</button>`;
+
+        table.innerHTML += `
+        <tr>
+            <td>${order.name}</td>
+            <td>${order.roll}</td>
+            <td>${itemsHTML}</td>
+            <td>${order.totalQty}</td>
+            <td>₹${order.totalAmount}</td>
+            <td>${payBtn}</td>
+            <td>${order.time}</td>
+            <td><button class="deleteBtn" onclick="deleteOrder('${orderId}')">Delete</button></td>
+        </tr>`;
+    });
+});
+
+/* DELETE SINGLE */
+window.deleteOrder = id => {
+    if (confirm("Delete this order?")) {
+        remove(ref(db, "orders/" + id));
+    }
+};
+
+/* DELETE ALL */
+window.deleteAllOrders = () => {
+    if (confirm("Delete ALL orders?")) {
+        remove(ref(db, "orders"));
+    }
+};
+
+/* TOGGLE PAYMENT */
+window.togglePayment = (id, status) => {
+    update(ref(db, "orders/" + id), { payment: status });
+};
+</script>
+
+</body>
+</html>

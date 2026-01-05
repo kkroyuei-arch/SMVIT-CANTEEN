@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canteen Login Portal</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: #f4faff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    text-align: center;
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    width: 320px;
+}
+
+/* ADDED */
+.college-logo {
+    width: 90px;
+    margin-bottom: 10px;
+}
+
+.college-name {
+    font-size: 15px;
+    font-weight: bold;
+    color: #0d47a1;
+    margin-bottom: 10px;
+}
+
+.fade-out {
+    animation: fadeOut 1.2s ease forwards;
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+/* END ADDED */
+
+.welcome-msg {
+    background: #e3f2fd;
+    color: #0d47a1;
+    padding: 8px;
+    border-radius: 6px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #0d47a1;
+    margin-bottom: 20px;
+}
+
+.login-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 12px 0;
+    font-size: 16px;
+    text-decoration: none;
+    background-color: #1976d2;
+    color: white;
+    border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- DISAPPEARING SECTION -->
+    <div id="collegeIntro">
+        <img src="logo.jpg" alt="College Logo" class="college-logo">
+        <div class="college-name">
+            Sir M. Visvesvaraya Institute of Technology
+        </div>
+    </div>
+
+    <div class="welcome-msg">
+        Welcome Friends 👋
+    </div>
+
+    <h2>Welcome to the Canteen Portal</h2>
+    <p>Please fill your details</p>
+
+    <a class="login-btn" href="admin1.html">Admin Login</a>
+    <a class="login-btn" href="smvitc1+c2.html">Student Portal Login</a>
+</div>
+
+<script>
+setTimeout(() => {
+    document.getElementById("collegeIntro").classList.add("fade-out");
+}, 4000);
+</script>
+
+</body>
+</html>

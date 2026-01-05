@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>UPI Payment</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #e3f2fd;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .box {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        width: 320px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    h2 {
+        color: #0d47a1;
+        margin-bottom: 10px;
+    }
+    img {
+        width: 220px;
+        margin: 15px 0;
+    }
+    p {
+        font-size: 15px;
+        color: #333;
+    }
+    .btn {
+        background: #1976d2;
+        color: white;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        width: 100%;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Scan to Pay (TEST)</h2>
+
+    <!-- Test UPI QR -->
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi://pay?pa=test@upi&pn=Test%20Canteen&am=1&cu=INR">
+
+    <p>This is a <b>test UPI QR</b><br>
+    Do NOT make real payment</p>
+
+    <button class="btn" onclick="alert('Payment Successful (Demo)')">
+        I Have Paid
+    </button>
+</div>
+
+</body>
+</html>
